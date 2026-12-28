@@ -1,0 +1,5 @@
+kind: wasmer.io/App.v0
+name: warung-dashboard
+package: .
+scaling:
+  mode: single_concurrency
