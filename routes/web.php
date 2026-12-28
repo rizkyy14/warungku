@@ -15,4 +15,5 @@ Route::middleware('auth')->group(function () {
     Route::post('/expenses', [DashboardController::class, 'storeExpense'])->name('expenses.store');
     Route::post('/products', [DashboardController::class, 'storeProduct'])->name('products.store');
     Route::put('/products/{product}', [DashboardController::class, 'updateProduct'])->name('products.update');
+    Route::put('/products-bulk-update', [DashboardController::class, 'bulkUpdateProducts'])->name('products.bulkUpdate');
 });

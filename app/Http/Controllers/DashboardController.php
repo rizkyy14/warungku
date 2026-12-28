@@ -220,20 +220,53 @@ class DashboardController extends Controller
     }
 
     public function storeProduct(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:100',
-            'unit' => 'required|string|max:30',
-            'buy_price' => 'required|integer|min:0',
-            'sell_price' => 'required|integer|min:0',
-            'stock' => 'required|integer|min:0',
-            'min_stock' => 'required|integer|min:0',
-        ]);
+{
+    $request->validate([
+        'name' => 'required|string|max:100',
+        'unit' => 'required|string|max:30',
+        'buy_price' => 'required|integer|min:0',
+        'sell_price' => 'required|integer|min:0',
+        'stock' => 'required|integer|min:0',
+        'min_stock' => 'required|integer|min:0',
+    ]);
 
-        Product::create($request->only('name', 'unit', 'buy_price', 'sell_price', 'stock', 'min_stock'));
+    Product::create($request->only('name', 'unit', 'buy_price', 'sell_price', 'stock', 'min_stock'));
 
-        return back()->with('success', 'Produk baru berhasil ditambahkan!');
-    }
+    return back()
+        ->with('success', 'Produk baru berhasil ditambahkan!')
+        ->with('active_tab', 'produk');
+}
+
+public function bulkUpdateProducts(Request $request)
+{
+    $request->validate([
+        'products' => 'required|array',
+        'products.*.id' => 'required|exists:products,id',
+        'products.*.name' => 'required|string|max:100',
+        'products.*.unit' => 'required|string|max:30',
+        'products.*.buy_price' => 'required|integer|min:0',
+        'products.*.sell_price' => 'required|integer|min:0',
+        'products.*.stock' => 'required|integer|min:0',
+        'products.*.min_stock' => 'required|integer|min:0',
+    ]);
+
+    DB::transaction(function () use ($request) {
+        foreach ($request->products as $data) {
+            Product::where('id', $data['id'])->update([
+                'name' => $data['name'],
+                'unit' => $data['unit'],
+                'buy_price' => $data['buy_price'],
+                'sell_price' => $data['sell_price'],
+                'stock' => $data['stock'],
+                'min_stock' => $data['min_stock'],
+            ]);
+        }
+    });
+
+    return back()
+        ->with('success', 'Semua perubahan produk berhasil disimpan!')
+        ->with('active_tab', 'produk');
+}
 
     public function updateProduct(Request $request, Product $product)
     {

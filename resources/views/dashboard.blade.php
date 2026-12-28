@@ -517,7 +517,63 @@
                 </div>
 
                 <!-- Tabel Edit Produk -->
-                <div class="glass-card rounded-2xl border border-white shadow-lg shadow-slate-200/50 p-6 overflow-x-auto">
+                <!-- Tabel Edit Produk (1 Tombol Simpan untuk Semua) -->
+<form action="{{ route('products.bulkUpdate') }}" method="POST" class="glass-card rounded-2xl border border-white shadow-lg shadow-slate-200/50 p-6">
+    @csrf
+    @method('PUT')
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+            <i data-lucide="edit-3" class="w-4 h-4 text-sky-500"></i>
+            Daftar Produk (Edit Langsung &amp; Simpan Sekaligus)
+        </h3>
+        <button type="submit" class="inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-sky-600/20 transition active:scale-95">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            Simpan Semua Perubahan
+        </button>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left min-w-[680px]">
+            <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200">
+                <tr>
+                    <th class="py-3 pr-2">Nama</th>
+                    <th class="py-3 pr-2">Satuan</th>
+                    <th class="py-3 pr-2">Harga Modal</th>
+                    <th class="py-3 pr-2">Harga Jual</th>
+                    <th class="py-3 pr-2">Stok</th>
+                    <th class="py-3">Min Stok</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach($products as $index => $p)
+                    <tr class="hover:bg-sky-50/40 transition-colors">
+                        <td class="py-2.5 pr-2">
+                            <input type="hidden" name="products[{{ $index }}][id]" value="{{ $p->id }}">
+                            <input type="text" name="products[{{ $index }}][name]" value="{{ $p->name }}" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-36 bg-white text-sm font-medium focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                        <td class="py-2.5 pr-2">
+                            <input type="text" name="products[{{ $index }}][unit]" value="{{ $p->unit }}" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-20 bg-white text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                        <td class="py-2.5 pr-2">
+                            <input type="number" name="products[{{ $index }}][buy_price]" value="{{ $p->buy_price }}" min="0" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-28 bg-white text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                        <td class="py-2.5 pr-2">
+                            <input type="number" name="products[{{ $index }}][sell_price]" value="{{ $p->sell_price }}" min="0" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-28 bg-white text-sm font-semibold text-sky-700 focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                        <td class="py-2.5 pr-2">
+                            <input type="number" name="products[{{ $index }}][stock]" value="{{ $p->stock }}" min="0" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-20 bg-white text-sm font-bold focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                        <td class="py-2.5">
+                            <input type="number" name="products[{{ $index }}][min_stock]" value="{{ $p->min_stock }}" min="0" required class="border border-slate-200 rounded-lg px-2.5 py-1.5 w-20 bg-white text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</form>
+                {{-- <div class="glass-card rounded-2xl border border-white shadow-lg shadow-slate-200/50 p-6 overflow-x-auto">
                     <table class="w-full text-sm text-left min-w-[720px]">
                         <thead class="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-200">
                             <tr>
@@ -550,7 +606,7 @@
                             @endforeach
                         </tbody>
                     </table>
-                </div>
+                </div> --}}
             </section>
             <!-- TAB: LOG AKTIVITAS -->
 <section id="tab-log" class="tab-content hidden space-y-6">
@@ -750,6 +806,12 @@
             input.removeAttribute('required');
         }
     }
+    // Auto-buka tab terakhir setelah form disubmit (misal balik ke Master Produk)
+@if(session('active_tab'))
+    window.addEventListener('DOMContentLoaded', () => {
+        showTab("{{ session('active_tab') }}");
+    });
+@endif
 </script>
 </body>
 </html>
