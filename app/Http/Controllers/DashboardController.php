@@ -16,7 +16,8 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $selectedMonth = $request->query('month'); // format: YYYY-MM atau null (keseluruhan)
-        $products = Product::orderBy('name')->get();
+        // $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('id', 'asc')->get();
 
         // Daftar bulan yang tersedia dari data pemasukan & pengeluaran
         $availableMonths = collect()
